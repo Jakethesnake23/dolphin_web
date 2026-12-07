@@ -25,7 +25,7 @@ const server = createServer(async (request, response) => {
   } catch { response.writeHead(404).end(); }
 });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
-const origin = `http://127.0.0.1:${server.address().port}/dolphin_web/`;
+const origin = `http://127.0.0.1:${server.address().port}/dolphin_web/dolphin.html`;
 
 // Long titles are what used to push the actions out of a half-width widget.
 const catalog = ['The Legend of Zelda - Twilight Princess (Europe) (En,Fr,De,Es,It).iso', 'Xenoblade Chronicles (Europe) (En,Fr,De,Es,It).iso',

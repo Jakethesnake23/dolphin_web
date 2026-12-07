@@ -26,7 +26,7 @@ try {
   const page=await context.newPage();const errors=[];
   page.on('pageerror',error=>{errors.push(error.message);console.log('PAGE ERROR',error.message)});
   // No isolation headers: exercise the actual GitHub Pages service-worker path.
-  const url=`http://127.0.0.1:${server.address().port}/?video=software&cpu=dual`;
+  const url=`http://127.0.0.1:${server.address().port}/dolphin.html?video=software&cpu=dual`;
   page.on('console', message => { if(message.type()==='error') console.log('CONSOLE',message.text()); });
   await page.goto(url);
   console.log('WebKit first navigation',await page.evaluate(()=>({isolated:crossOriginIsolated,sw:typeof navigator.serviceWorker,alerts:document.querySelector('[role=alert]')?.textContent})));

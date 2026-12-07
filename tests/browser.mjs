@@ -64,7 +64,7 @@ try {
   });
   page.on('pageerror', error => { errors.push(error.message); console.log('PAGE ERROR',error.message); });
   page.on('console', message => { if(message.type() === 'error') console.log('CONSOLE',message.text()); });
-  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/dolphin.html`);
   await page.waitForFunction(() => crossOriginIsolated && window.__host && document.querySelector('.library-section')?.dataset.ready === 'true', {timeout:60000});
   assert.equal(await page.evaluate(() => window.__host.coreKind), 'upstream');
   const preferenceIds = ['settingSpeed','settingPresenter','settingWasmJit','settingAutoProfile','nunchukConnected','displayUpscaling','aspectSelect','volumeDial','mouseMode','controllerSelect','controllerDeadzone','touchMode','touchSize','touchOpacity','librarySource','librarySearch','libraryRegion','librarySort','libraryPageSize'];
@@ -169,7 +169,7 @@ try {
   await page.evaluate(() => window.__testPads = []);
   await page.waitForFunction(() => document.querySelector('#controllerStatus').textContent.includes('Pair'));
   await page.select('#displayUpscaling','smooth');
-  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/?inputPersistence=1`, {waitUntil:"networkidle0"});
+  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/dolphin.html?inputPersistence=1`, {waitUntil:"networkidle0"});
   await page.waitForFunction(() => window.__host && document.querySelector('.library-section')?.dataset.ready === 'true', {timeout:60000});
   assert.equal(await page.$eval('#displayUpscaling',el=>el.value),'smooth');
   await page.select('#displayUpscaling','smooth');
@@ -188,7 +188,7 @@ try {
   await (await page.$('#libraryFiles')).uploadFile(image);
   await page.waitForFunction(() => document.querySelector('#libraryCount').textContent === '(1)').catch(async error=>{console.log(await page.$eval('#libraryStatus',el=>el.textContent));throw error;});
   await page.evaluate(()=>{ FileSystemFileHandle.prototype.createWritable=window.__originalCreateWritable; });
-  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/?visit=2`, {waitUntil:'networkidle0'});
+  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/dolphin.html?visit=2`, {waitUntil:'networkidle0'});
   await page.waitForFunction(() => document.querySelector('.library-section')?.dataset.ready === 'true');
   await page.select('#librarySource','local');
   await page.waitForFunction(() => document.querySelector('#libraryCount')?.textContent === '(1)');
@@ -203,7 +203,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#libraryRows button:last-child')?.disabled === false, {timeout:120000});
   await page.locator('#libraryRows button:last-child').click();
   await page.waitForFunction(() => document.querySelector('#libraryCount').textContent === '(0)');
-  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/?visit=3`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/dolphin.html?visit=3`);
   await page.waitForFunction(() => document.querySelector('.library-section')?.dataset.ready === 'true');
   await page.select('#librarySource','local');
   await page.waitForFunction(() => document.querySelector('#libraryCount')?.textContent === '(0)');
@@ -246,7 +246,7 @@ try {
     await new Promise(resolve => setTimeout(resolve, 50));
   }
   assert.deepEqual(savedFile, bytes, 'Save file must download the cached image to the device');
-  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/?visit=4`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/dolphin.html?visit=4`);
   await page.waitForFunction(() => document.querySelector('#libraryReadyCount')?.textContent === '(1)');
   await page.setOfflineMode(true);
   await page.locator('#libraryReadyList button').click();
@@ -276,7 +276,7 @@ try {
   await page.click('#btn-layout-menu-close');
   const savedPreferences=await preferences();
   const savedLayout=await page.evaluate(()=>window.DolphinLayout.getState());
-  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/?preferences=1`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/dolphin_web/dolphin.html?preferences=1`);
   await page.waitForFunction(()=>window.DolphinLayout && document.querySelector('.library-section')?.dataset.ready==='true',{timeout:60000});
   assert.deepEqual(await preferences(),savedPreferences,'all control values must restore on a new visit');
   assert.deepEqual(await page.evaluate(()=>window.DolphinLayout.getState()),savedLayout,'layout order, sizing, visibility and spacing must restore');

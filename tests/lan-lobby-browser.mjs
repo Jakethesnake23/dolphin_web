@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import puppeteer from 'puppeteer-core';
 import { createLobbyHandler } from '../tools/lan-lobbies.mjs';
-const index = await readFile(new URL('../web/index.html', import.meta.url), 'utf8');
+const index = await readFile(new URL('../web/dolphin.html', import.meta.url), 'utf8');
 const start = index.lastIndexOf('<section', index.indexOf('id="lanPlay"'));
 const end = index.indexOf('<form class="settings-panel', start);
 const fixture = `<canvas width="64" height="64"></canvas>${index.slice(start, end)}`;

@@ -42,7 +42,7 @@ try {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     // A stale software presenter preference must not disable hardware replay.
-    await page.goto(`http://127.0.0.1:${server.address().port}/?presenter=2d`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/dolphin.html?presenter=2d`);
     await page.waitForFunction(() => window.__host && document.querySelector('#romInput'), { timeout: 60000 });
     assert.equal(await page.$eval('#settingVideo', el => el.value), 'auto');
     assert.equal(await page.$eval('#settingPacing', el => el.value), 'auto');

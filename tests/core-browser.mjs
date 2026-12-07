@@ -39,7 +39,7 @@ try {
   });
   page.on('pageerror',error=>{errors.push(error.message);console.log('PAGE ERROR',error.message)});
   page.on('console',message=>{if(message.type()==='error') console.log('CONSOLE',message.text())});
-  const testUrl = new URL(process.env.DOLPHIN_URL || `http://127.0.0.1:${server.address().port}/`);
+  const testUrl = new URL(process.env.DOLPHIN_URL || `http://127.0.0.1:${server.address().port}/dolphin.html`);
   testUrl.searchParams.set('video', 'software');
   testUrl.searchParams.set('presenter', '2d');
   testUrl.searchParams.set('cpu', 'dual');
