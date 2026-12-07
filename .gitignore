@@ -52,3 +52,4 @@ dist/
 
 # Local browser test profiles and cached data.
 /undefined/
+.env
