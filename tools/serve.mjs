@@ -58,6 +58,7 @@ const server = createServer(async (request, response) => {
   const contentType = mimeTypes.get(extname(filePath)) ?? "application/octet-stream";
   response.writeHead(200, {
     "content-type": contentType,
+    "access-control-allow-origin": "*",
     "cache-control": "no-store",
     "cross-origin-opener-policy": "same-origin",
     "cross-origin-embedder-policy": "require-corp"

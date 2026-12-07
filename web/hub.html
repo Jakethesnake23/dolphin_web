@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Retrio · Nintendo emulation hub</title>
+    <meta name="description" content="Play classic Nintendo consoles in your browser. GameCube and Wii via Dolphin Web, plus NES, SNES, Game Boy, GBA, N64 and DS.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --bg: #0d0f12;
+        --bg-raised: #14171c;
+        --bg-card: #191d23;
+        --line: #262b33;
+        --text: #eef1f4;
+        --text-dim: #9aa3ae;
+        --accent: #e60012;
+        --accent-soft: rgba(230, 0, 18, 0.14);
+        --nes: #d92b2b;
+        --snes: #4f6df5;
+        --gb: #8fbc4a;
+        --gba: #5c5ce0;
+        --n64: #2fa860;
+        --nds: #b0b4bc;
+        --dolphin: #35b6d9;
+        --radius: 14px;
+        --font-display: "Space Grotesk", system-ui, sans-serif;
+        --font-mono: "IBM Plex Mono", monospace;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { color-scheme: dark; }
+      body {
+        background:
+          radial-gradient(900px 480px at 85% -10%, rgba(230, 0, 18, 0.09), transparent 60%),
+          radial-gradient(700px 420px at 0% 110%, rgba(53, 182, 217, 0.07), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        font-family: var(--font-display);
+        line-height: 1.5;
+        min-height: 100vh;
+      }
+      a { color: inherit; }
+
+      .site-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 20px clamp(20px, 5vw, 56px);
+        border-bottom: 1px solid var(--line);
+        position: sticky; top: 0; z-index: 10;
+        background: rgba(13, 15, 18, 0.86);
+        backdrop-filter: blur(10px);
+      }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 20px; letter-spacing: 0.02em; }
+      .brand-mark {
+        width: 34px; height: 34px; border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), #ff5a4e);
+        display: grid; place-items: center; font-size: 17px;
+        box-shadow: 0 4px 14px rgba(230, 0, 18, 0.35);
+      }
+      .header-note { color: var(--text-dim); font-size: 14px; }
+      @media (max-width: 560px) { .header-note { display: none; } }
+
+      .hero { max-width: 1080px; margin: 0 auto; padding: clamp(40px, 7vw, 80px) clamp(20px, 5vw, 56px) 16px; }
+      .hero-kicker {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.14em;
+        text-transform: uppercase; color: var(--text-dim);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 6px 14px; margin-bottom: 20px;
+      }
+      .hero-kicker::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+      .hero h1 {
+        font-size: clamp(30px, 5vw, 52px); line-height: 1.12; letter-spacing: -0.02em;
+        max-width: 15ch; margin-bottom: 16px;
+      }
+      .hero h1 em { font-style: normal; color: var(--accent); }
+      .hero p { color: var(--text-dim); max-width: 52ch; font-size: 17px; }
+
+      .consoles {
+        max-width: 1080px; margin: 0 auto;
+        padding: 28px clamp(20px, 5vw, 56px) 64px;
+        display: grid; gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      }
+      .console-card {
+        background: var(--bg-card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px;
+        cursor: pointer;
+        text-align: left;
+        font: inherit; color: inherit;
+        display: flex; flex-direction: column; gap: 14px;
+        transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+        position: relative; overflow: hidden;
+      }
+      .console-card::after {
+        content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+        background: var(--card-accent, var(--accent));
+        opacity: 0.85;
+      }
+      .console-card:hover { transform: translateY(-3px); border-color: var(--card-accent, var(--accent)); background: #1d222a; }
+      .console-card:focus-visible { outline: 2px solid var(--card-accent, var(--accent)); outline-offset: 2px; }
+      .console-card.featured { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 24px; }
+      @media (max-width: 640px) { .console-card.featured { flex-direction: column; align-items: stretch; } }
+      .console-glyph {
+        width: 46px; height: 46px; border-radius: 12px; flex: none;
+        display: grid; place-items: center;
+        background: color-mix(in srgb, var(--card-accent) 16%, transparent);
+        color: var(--card-accent);
+        font-size: 22px;
+      }
+      .console-card h2 { font-size: 19px; line-height: 1.2; }
+      .console-card p { color: var(--text-dim); font-size: 14px; }
+      .console-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+      .tag {
+        font-family: var(--font-mono); font-size: 11px;
+        color: var(--text-dim);
+        border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px;
+      }
+      .featured-copy { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+      .featured-cta {
+        flex: none; display: inline-flex; align-items: center; gap: 8px;
+        background: var(--card-accent); color: #0b0d10;
+        border: none; border-radius: 10px; padding: 12px 20px;
+        font: 600 15px var(--font-display); cursor: pointer;
+        text-decoration: none; transition: filter 0.15s ease;
+      }
+      .featured-cta:hover { filter: brightness(1.12); }
+
+      .drop-zone {
+        max-width: 1080px; margin: 0 auto 56px;
+        padding: 0 clamp(20px, 5vw, 56px);
+      }
+      .drop-inner {
+        border: 1.5px dashed var(--line);
+        border-radius: var(--radius);
+        padding: 30px 24px;
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+        text-align: center; color: var(--text-dim);
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+      .drop-inner.dragover { border-color: var(--accent); background: var(--accent-soft); }
+      .drop-inner strong { color: var(--text); font-size: 16px; }
+      .drop-inner .hint { font-family: var(--font-mono); font-size: 12px; }
+
+      .site-footer {
+        border-top: 1px solid var(--line);
+        padding: 28px clamp(20px, 5vw, 56px) 44px;
+        color: var(--text-dim); font-size: 13px;
+        display: flex; flex-direction: column; gap: 6px;
+        max-width: 1080px; margin: 0 auto;
+      }
+      .site-footer a { color: var(--text); }
+
+      /* Player overlay */
+      .player-overlay {
+        position: fixed; inset: 0; z-index: 50;
+        background: rgba(8, 9, 11, 0.92);
+        backdrop-filter: blur(6px);
+        display: flex; flex-direction: column;
+        padding: 14px clamp(10px, 3vw, 28px) 18px;
+      }
+      .player-overlay[hidden] { display: none; }
+      .player-bar {
+        display: flex; align-items: center; gap: 14px;
+        padding-bottom: 12px;
+      }
+      .player-bar h2 { font-size: 17px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .player-bar .game-name { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); display: block; }
+      .player-close {
+        background: var(--bg-card); color: var(--text);
+        border: 1px solid var(--line); border-radius: 10px;
+        padding: 9px 16px; font: 500 14px var(--font-display);
+        cursor: pointer; transition: border-color 0.15s ease;
+      }
+      .player-close:hover { border-color: var(--accent); }
+      .player-frame {
+        flex: 1; border: 1px solid var(--line); border-radius: var(--radius);
+        background: #000; overflow: hidden; min-height: 0;
+      }
+      .player-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+      .file-input-hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        Retrio
+      </div>
+      <span class="header-note">Everything runs locally in your browser — nothing is uploaded.</span>
+    </header>
+
+    <section class="hero">
+      <span class="hero-kicker">Browser emulation hub</span>
+      <h1>All your Nintendo classics, <em>one</em> shelf.</h1>
+      <p>Pick a console below, drop in a game file you own, and play. GameCube and Wii are powered by the Dolphin Web app; every other system runs on EmulatorJS.</p>
+    </section>
+
+    <main class="consoles" id="consoleGrid" aria-label="Consoles"></main>
+
+    <div class="drop-zone">
+      <div class="drop-inner" id="dropZone">
+        <strong>Not sure which console?</strong>
+        <span>Drag a game file anywhere on this page and it will open in the right system.</span>
+        <span class="hint">.nes · .sfc · .gb · .gbc · .gba · .z64 · .nds · .zip · .iso · .rvz</span>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>GameCube / Wii emulation by <a href="../web/index.html">Dolphin Web</a>. Other consoles powered by <a href="https://emulatorjs.org" target="_blank" rel="noopener">EmulatorJS</a>.</span>
+      <span>Bring your own games. Only play copies of games you legally own — this site does not host or distribute any game files.</span>
+    </footer>
+
+    <div class="player-overlay" id="playerOverlay" hidden role="dialog" aria-modal="true" aria-label="Emulator player">
+      <div class="player-bar">
+        <h2 id="playerTitle">Console <span class="game-name" id="playerGame"></span></h2>
+        <button class="player-close" id="playerClose" type="button">Close</button>
+      </div>
+      <div class="player-frame" id="playerFrame"></div>
+    </div>
+
+    <input type="file" id="filePicker" class="file-input-hidden" aria-hidden="true" tabindex="-1">
+
+    <script type="module">
+      const DOLPHIN_URL = "../web/index.html";
+      const EJS_DATA = "https://cdn.emulatorjs.org/stable/data/";
+
+      const CONSOLES = [
+        {
+          id: "dolphin", name: "GameCube & Wii", glyph: "▲",
+          accent: "var(--dolphin)", featured: true,
+          description: "The full Dolphin Web app: disc images, save states, touch controls, LAN play and per-game settings.",
+          tags: ["Dolphin core", "Save states", "LAN play"],
+          href: DOLPHIN_URL,
+        },
+        { id: "nes", name: "NES", glyph: "▣", accent: "var(--nes)", description: "The 8-bit console that started it all.", tags: [".nes", ".fds"], core: "nes", exts: ["nes", "fds", "unf", "unif"] },
+        { id: "snes", name: "Super Nintendo", glyph: "▤", accent: "var(--snes)", description: "16-bit classics with Mode 7 polish.", tags: [".sfc", ".smc"], core: "snes", exts: ["sfc", "smc", "fig"] },
+        { id: "gb", name: "Game Boy & Color", glyph: "▯", accent: "var(--gb)", description: "Handheld greats from Tetris to Pokémon.", tags: [".gb", ".gbc"], core: "gb", exts: ["gb", "gbc", "dmg"] },
+        { id: "gba", name: "Game Boy Advance", glyph: "▮", accent: "var(--gba)", description: "The 32-bit portable powerhouse.", tags: [".gba"], core: "gba", exts: ["gba", "agb"] },
+        { id: "n64", name: "Nintendo 64", glyph: "◈", accent: "var(--n64)", description: "The dawn of 3D Mario, Zelda and more.", tags: [".z64", ".n64"], core: "n64", exts: ["z64", "n64", "v64", "rom"] },
+        { id: "nds", name: "Nintendo DS", glyph: "▥", accent: "var(--nds)", description: "Dual screens, touch and stylus play.", tags: [".nds"], core: "nds", exts: ["nds", "dsi"] },
+      ];
+
+      const grid = document.getElementById("consoleGrid");
+      const overlay = document.getElementById("playerOverlay");
+      const playerFrame = document.getElementById("playerFrame");
+      const playerTitle = document.getElementById("playerTitle");
+      const playerGame = document.getElementById("playerGame");
+      const picker = document.getElementById("filePicker");
+      const dropZone = document.getElementById("dropZone");
+      let currentUrl = null;
+
+      for (const c of CONSOLES) {
+        const card = document.createElement(c.href ? "a" : "button");
+        card.className = "console-card" + (c.featured ? " featured" : "");
+        card.style.setProperty("--card-accent", c.accent);
+        if (c.href) {
+          card.href = c.href;
+        } else {
+          card.type = "button";
+          card.addEventListener("click", () => pickFile(c));
+        }
+        card.innerHTML = `
+          <span class="console-glyph" aria-hidden="true">${c.glyph}</span>
+          <span class="featured-copy">
+            <h2>${c.name}</h2>
+            <p>${c.description}</p>
+            <span class="console-tags">${c.tags.map((t) => `<span class="tag">${t}</span>`).join("")}</span>
+          </span>
+          ${c.href ? '<span class="featured-cta">Open Dolphin Web&nbsp;&nbsp;↗</span>' : ""}
+        `;
+        grid.appendChild(card);
+        c.card = card;
+      }
+
+      function coreForFile(name) {
+        const ext = name.toLowerCase().split(".").pop();
+        return CONSOLES.find((c) => c.exts && c.exts.includes(ext)) || null;
+      }
+
+      function pickFile(consoleEntry) {
+        picker.accept = consoleEntry.exts.map((e) => "." + e).join(",");
+        picker.value = "";
+        picker.onchange = () => {
+          const file = picker.files[0];
+          if (file) launch(consoleEntry, file);
+        };
+        picker.click();
+      }
+
+      function openOverlay() {
+        overlay.hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+
+      function closePlayer() {
+        overlay.hidden = true;
+        document.body.style.overflow = "";
+        playerFrame.innerHTML = "";
+        if (currentUrl) {
+          URL.revokeObjectURL(currentUrl);
+          currentUrl = null;
+        }
+      }
+
+      function launch(consoleEntry, file) {
+        if (currentUrl) URL.revokeObjectURL(currentUrl);
+        currentUrl = URL.createObjectURL(file);
+        playerTitle.firstChild.textContent = consoleEntry.name + " ";
+        playerGame.textContent = file.name;
+        playerFrame.innerHTML = "";
+        const iframe = document.createElement("iframe");
+        iframe.title = consoleEntry.name + " player";
+        iframe.allow = "autoplay; fullscreen; gamepad";
+        playerFrame.appendChild(iframe);
+
+        const doc = iframe.contentDocument;
+        doc.open();
+        doc.write(`<!doctype html><html><head><meta charset="utf-8"><style>
+          html,body{margin:0;height:100%;background:#000;color:#eee;font-family:system-ui,sans-serif;overflow:hidden}
+          #game{height:100%;width:100%}
+        </style></head><body><div id="game"></div>
+        <script>
+          window.EJS_player = "#game";
+          window.EJS_core = ${JSON.stringify(consoleEntry.core)};
+          window.EJS_gameUrl = ${JSON.stringify(currentUrl)};
+          window.EJS_gameName = ${JSON.stringify(file.name.replace(/\.[^.]+$/, ""))};
+          window.EJS_pathtodata = ${JSON.stringify(EJS_DATA)};
+          window.EJS_startOnLoaded = true;
+          window.EJS_Buttons = { playPause: true, restart: true, mute: true, settings: true, fullscreen: true };
+        <\/script>
+        <script src="${EJS_DATA}loader.js" crossorigin="anonymous"><\/script>
+        </body></html>`);
+        doc.close();
+        openOverlay();
+      }
+
+      document.getElementById("playerClose").addEventListener("click", closePlayer);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !overlay.hidden) closePlayer();
+      });
+
+      function handleDrop(event) {
+        event.preventDefault();
+        dropZone.classList.remove("dragover");
+        const file = event.dataTransfer?.files?.[0];
+        if (!file) return;
+        const match = coreForFile(file.name);
+        if (match) {
+          launch(match, file);
+        } else {
+          dropZone.querySelector(".hint").textContent =
+            `Could not detect a console for "${file.name}". Try a file ending in .nes, .sfc, .gb, .gba, .z64 or .nds.`;
+        }
+      }
+
+      ["dragenter", "dragover"].forEach((type) =>
+        document.addEventListener(type, (event) => {
+          event.preventDefault();
+          dropZone.classList.add("dragover");
+        })
+      );
+      ["dragleave", "dragend"].forEach((type) =>
+        document.addEventListener(type, () => dropZone.classList.remove("dragover"))
+      );
+      document.addEventListener("drop", handleDrop);
+    </script>
+  </body>
+</html>

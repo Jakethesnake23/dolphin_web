@@ -13,14 +13,19 @@
       "sha256": "5a1a957bc6be4bbd95a2c903aa25a1a247ba520f0fee45dfe814256eb72688a4"
     },
     {
+      "path": "hub.html",
+      "size": 16839,
+      "sha256": "089576db9006959fa93866a3c40eb7633e700a1116a765df4ec4e6a5434a94af"
+    },
+    {
       "path": "icon.png",
       "size": 953172,
       "sha256": "b2661c27ee173ffaaf404d99e2868fd397561967a48ea38ee08b0cefe298dc8b"
     },
     {
       "path": "index.html",
-      "size": 35098,
-      "sha256": "d28423eedab64c35939901c97bdb271317453b16efc939eb289a8772d29dc346"
+      "size": 35132,
+      "sha256": "c4ad2348245cab8aba4767c3e57df8848143462ac764eb06eae0d4c187df186c"
     },
     {
       "path": "progress/mario-galaxy-2.json",
