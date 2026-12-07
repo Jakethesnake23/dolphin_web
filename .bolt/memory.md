@@ -26,9 +26,10 @@
 - Added CORS headers to dev server for EmulatorJS assets.
 - Everything runs client-side; no game files uploaded.
 - Project has a test suite (24 tests) and a build verification step; both must pass after changes.
+- Deployment target is Bolt's Publish (bolt.host): publishing failed with "Could not find a build output directory" because Bolt looks for a standard build output folder (e.g. `dist`), not `web/`. Approved plan: build step additionally outputs the finished site to `dist/`, kept in sync on every build; `dist/` must contain an index page at its root.
 
 ## Open questions & assumptions
 
 - Assumed hub naming "Retrio" is acceptable to user (assistant-chosen).
 - Game Boy/Color treated as one entry; DS/N64 etc. rely on EmulatorJS core availability via CDN.
-- Hosting/deployment target for the combined site not yet specified.
+- Exact bolt.host domain name not yet chosen; user may rename via "Edit domain" after publishing.
