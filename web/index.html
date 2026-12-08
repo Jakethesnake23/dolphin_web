@@ -145,6 +145,47 @@
       .drop-inner strong { color: var(--text); font-size: 16px; }
       .drop-inner .hint { font-family: var(--font-mono); font-size: 12px; }
 
+      .library-section {
+        max-width: 1080px; margin: 0 auto 56px;
+        padding: 0 clamp(20px, 5vw, 56px);
+      }
+      .library-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+      .library-head h2 { font-size: 20px; }
+      .library-count { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); }
+      .library-add {
+        background: var(--accent); color: #fff;
+        border: none; border-radius: 10px; padding: 10px 18px;
+        font: 600 14px var(--font-display); cursor: pointer;
+        transition: filter 0.15s ease;
+      }
+      .library-add:hover { filter: brightness(1.12); }
+      .library-list { display: flex; flex-direction: column; gap: 8px; }
+      .library-empty {
+        border: 1.5px dashed var(--line); border-radius: var(--radius);
+        padding: 26px; text-align: center; color: var(--text-dim); font-size: 14px;
+      }
+      .game-row {
+        display: flex; align-items: center; gap: 14px;
+        background: var(--bg-card); border: 1px solid var(--line);
+        border-radius: 12px; padding: 12px 16px;
+      }
+      .game-info { flex: 1; min-width: 0; }
+      .game-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .game-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); }
+      .game-play {
+        background: var(--accent); color: #fff;
+        border: none; border-radius: 8px; padding: 8px 16px;
+        font: 600 13px var(--font-display); cursor: pointer;
+        transition: filter 0.15s ease;
+      }
+      .game-play:hover { filter: brightness(1.12); }
+      .game-remove {
+        background: none; border: 1px solid var(--line); color: var(--text-dim);
+        border-radius: 8px; padding: 8px 12px; cursor: pointer;
+        font: 500 13px var(--font-display); transition: color 0.15s ease, border-color 0.15s ease;
+      }
+      .game-remove:hover { color: #ff6b6b; border-color: #ff6b6b; }
+
       .site-footer {
         border-top: 1px solid var(--line);
         padding: 28px clamp(20px, 5vw, 56px) 44px;
@@ -202,10 +243,19 @@
 
     <main class="consoles" id="consoleGrid" aria-label="Consoles"></main>
 
+    <section class="library-section" aria-label="Your games">
+      <div class="library-head">
+        <h2>Your games <span class="library-count" id="libraryCount"></span></h2>
+        <button class="library-add" id="libraryAdd" type="button">+ Add games</button>
+      </div>
+      <div class="library-list" id="libraryList"></div>
+      <input type="file" id="libraryPicker" multiple class="file-input-hidden" aria-hidden="true" tabindex="-1">
+    </section>
+
     <div class="drop-zone">
       <div class="drop-inner" id="dropZone">
         <strong>Not sure which console?</strong>
-        <span>Drag a game file anywhere on this page and it will open in the right system.</span>
+        <span>Drag a game file anywhere on this page to add it to your library, with a copy of games you legally own.</span>
         <span class="hint">.nes · .sfc · .gb · .gbc · .gba · .z64 · .nds · .zip · .iso · .rvz</span>
       </div>
     </div>
@@ -226,6 +276,7 @@
     <input type="file" id="filePicker" class="file-input-hidden" aria-hidden="true" tabindex="-1">
 
     <script type="module">
+      import { addGame, listGames, getGame, removeGame } from "./src/game-library.js";
       const DOLPHIN_URL = "./dolphin.html";
       const EJS_DATA = "https://cdn.emulatorjs.org/stable/data/";
 
@@ -344,18 +395,98 @@
         if (event.key === "Escape" && !overlay.hidden) closePlayer();
       });
 
+      // Game library: stored privately in this browser (OPFS), never uploaded.
+      const libraryList = document.getElementById("libraryList");
+      const libraryCount = document.getElementById("libraryCount");
+      const libraryPicker = document.getElementById("libraryPicker");
+
+      function consoleFor(name) {
+        const ext = name.toLowerCase().split(".").pop();
+        return CONSOLES.find((c) => c.exts && c.exts.includes(ext)) || null;
+      }
+
+      function formatSize(bytes) {
+        if (bytes >= 1024 ** 3) return (bytes / 1024 ** 3).toFixed(1) + " GB";
+        if (bytes >= 1024 ** 2) return (bytes / 1024 ** 2).toFixed(1) + " MB";
+        return Math.max(1, Math.round(bytes / 1024)) + " KB";
+      }
+
+      async function renderLibrary() {
+        const games = await listGames();
+        libraryCount.textContent = games.length ? `(${games.length})` : "";
+        libraryList.innerHTML = "";
+        if (!games.length) {
+          const empty = document.createElement("div");
+          empty.className = "library-empty";
+          empty.textContent = "No games yet. Add files you own, or drag them anywhere onto this page.";
+          libraryList.appendChild(empty);
+          return;
+        }
+        for (const game of games) {
+          const entry = consoleFor(game.name);
+          const row = document.createElement("div");
+          row.className = "game-row";
+          row.innerHTML = `
+            <span class="console-glyph" aria-hidden="true" style="--card-accent:${entry ? entry.accent : "var(--text-dim)"}">${entry ? entry.glyph : "?"}</span>
+            <span class="game-info">
+              <span class="game-name">${game.name.replace(/</g, "&lt;")}</span>
+              <span class="game-meta">${entry ? entry.name : "Unknown console"} · ${formatSize(game.size)}</span>
+            </span>`;
+          if (entry) {
+            const play = document.createElement("button");
+            play.type = "button";
+            play.className = "game-play";
+            play.textContent = "Play";
+            play.addEventListener("click", async () => {
+              play.disabled = true;
+              try {
+                const file = await getGame(game.name);
+                launch(entry, file);
+              } finally {
+                play.disabled = false;
+              }
+            });
+            row.appendChild(play);
+          }
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "game-remove";
+          remove.textContent = "Remove";
+          remove.addEventListener("click", async () => {
+            await removeGame(game.name);
+            renderLibrary();
+          });
+          row.appendChild(remove);
+          libraryList.appendChild(row);
+        }
+      }
+
+      async function addToLibrary(files) {
+        for (const file of files) {
+          if (!coreForFile(file.name) && !/\.(zip|7z)$/i.test(file.name)) {
+            dropZone.querySelector(".hint").textContent =
+              `Skipped "${file.name}": unknown console. Try .nes, .sfc, .gb, .gbc, .gba, .z64 or .nds.`;
+            continue;
+          }
+          await addGame(file);
+        }
+        await renderLibrary();
+      }
+
+      document.getElementById("libraryAdd").addEventListener("click", () => {
+        libraryPicker.value = "";
+        libraryPicker.onchange = () => addToLibrary([...libraryPicker.files]);
+        libraryPicker.click();
+      });
+
+      renderLibrary();
+
       function handleDrop(event) {
         event.preventDefault();
         dropZone.classList.remove("dragover");
-        const file = event.dataTransfer?.files?.[0];
-        if (!file) return;
-        const match = coreForFile(file.name);
-        if (match) {
-          launch(match, file);
-        } else {
-          dropZone.querySelector(".hint").textContent =
-            `Could not detect a console for "${file.name}". Try a file ending in .nes, .sfc, .gb, .gba, .z64 or .nds.`;
-        }
+        const files = [...(event.dataTransfer?.files || [])];
+        if (!files.length) return;
+        addToLibrary(files);
       }
 
       ["dragenter", "dragover"].forEach((type) =>

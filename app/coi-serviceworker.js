@@ -16,6 +16,14 @@ self.addEventListener('fetch', event => {
     const requestUrl = new URL(event.request.url);
     if (requestUrl.origin !== self.location.origin) return;
 
+    // Only the Dolphin app needs pthread isolation. Stamping every page with
+    // require-corp breaks the hub's cross-origin emulators (EmulatorJS CDN),
+    // so isolate just the Dolphin page and its assets.
+    const scope = new URL(self.registration.scope).pathname;
+    const relative = requestUrl.pathname.startsWith(scope) ? requestUrl.pathname.slice(scope.length) : requestUrl.pathname;
+    const isolated = relative === 'dolphin.html' || relative.startsWith('src/') || relative.startsWith('cores/');
+    if (!isolated) return;
+
     event.respondWith((async () => {
         // A conditional request can return an empty 304 from Pages. Wrapping
         // that response loses the browser's cached body (including bootstrap
