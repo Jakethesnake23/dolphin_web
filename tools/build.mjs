@@ -26,3 +26,12 @@ writeFileSync(resolve(web,'frontend-build.json'),JSON.stringify({schemaVersion:1
 console.log(`Built frontend UI (${files.length} files) with ${backend.coreId}`);
 
 verifyPackages(web);
+
+// Bolt's publisher looks for a standard build output folder (dist/); web/ is
+// the deployable site, so mirror it to dist/ after verification.
+const dist=resolve(root,'dist');
+rmSync(dist,{recursive:true,force:true});
+mkdirSync(dist,{recursive:true});
+cpSync(web,resolve(dist),{recursive:true});
+for(const file of ['backend-runtime.json','frontend-build.json','provenance'])rmSync(resolve(dist,file),{recursive:true,force:true});
+console.log(`Mirrored deployable site to dist/ (${walk(dist).length} files)`);
